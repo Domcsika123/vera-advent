@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vera adventi naptára</title>
+<link rel="preload" as="image" href="img/01.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap&subset=latin-ext" rel="stylesheet">
+<style>
+/* VOICE: kedves, játékos, kicsit szerelmes – egy ajándék Bubutól Verának
+   IDEA: 24 becsomagolt ajándékdoboz egy fa alatt, mindegyikben egy közös kép
+   PICTURE: égősor és ajándékhalom fent; a fejezetben polaroidkép
+   COLOUR and TYPE: áfonyapiros éj, krémfehér, fenyőzöld és arany dobozok; Baloo 2 + Nunito
+   LAYOUT: fejléc, alatta a dobozrács, a nap alulról felcsúszó lapon */
+:root{color-scheme:dark;--bg:#5e1424;--bg2:#7a1c30;--ink:#fff6ee;--muted:#f3cfd6;--gold:#f6cf6b;--cream:#fff6ee;--green:#1f5a45;--red:#c8323f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.snowfall{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.flake{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.6;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,105vh)}}
+@keyframes blink{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.flake{display:none}.box.today,.bulb{animation:none!important}}
+header{position:relative;z-index:1;text-align:center;padding:0 16px}
+.lights{display:block;width:100%;height:56px}
+.bulb{animation:blink 2s ease-in-out infinite}
+header h1{font-size:clamp(36px,9vw,54px);margin-top:4px}
+header h1 span{color:var(--gold)}
+.sub{color:var(--muted);margin:6px auto 0;max-width:30em}
+.status{display:inline-block;margin:12px 0 0;padding:6px 14px;border-radius:99px;background:var(--bg2);color:var(--gold);font-weight:800;font-size:15px}
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:20px 14px 40px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}}
+.box{position:relative;aspect-ratio:1;border:0;border-radius:8px;cursor:pointer;font:inherit;padding:0;min-height:44px;overflow:visible;
+ background:var(--c,var(--red));box-shadow:inset 0 -10px 0 rgba(0,0,0,.14),0 6px 0 rgba(0,0,0,.28)}
+.box::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:14%;transform:translateX(-50%);background:var(--r,var(--gold))}
+.box::after{content:"";position:absolute;top:28%;left:0;right:0;height:14%;background:var(--r,var(--gold))}
+.box .bow{position:absolute;left:50%;top:-12px;transform:translateX(-50%);width:34px;height:16px;z-index:2}
+.box .bow::before,.box .bow::after{content:"";position:absolute;top:0;width:16px;height:14px;border:4px solid var(--r,var(--gold));border-radius:50% 50% 50% 0}
+.box .bow::before{left:0;transform:rotate(-20deg)}.box .bow::after{right:0;transform:scaleX(-1) rotate(-20deg)}
+.box .n{position:absolute;z-index:3;left:50%;top:62%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:var(--cream);color:#5e1424;display:grid;place-items:center;font:800 20px/1 "Baloo 2",sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.box.big{grid-column:span 2;aspect-ratio:2/1}
+.box.locked{filter:saturate(.7) brightness(.82)}
+.box.locked .n::after{content:"🔒";position:absolute;right:-8px;bottom:-6px;font-size:14px}
+.box.today{animation:glow 1.6s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:inset 0 -10px 0 rgba(0,0,0,.14),0 6px 0 rgba(0,0,0,.28),0 0 22px 5px var(--gold)}}
+.box.open{background:var(--cream);box-shadow:inset 0 0 0 3px var(--gold),0 6px 0 rgba(0,0,0,.28)}
+.box.open::before,.box.open::after,.box.open .bow{display:none}
+.box.open .n{top:50%;background:transparent;box-shadow:none;font-size:26px}
+.box:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.foot{text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
+.sheet{position:fixed;inset:0;z-index:10;display:none;background:rgba(30,6,12,.72);align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:3vh 0 0}
+.sheet.on{display:flex}
+.card{position:relative;background:var(--cream);color:#2d1418;width:min(560px,100%);border-radius:22px 22px 0 0;min-height:97vh;padding:22px clamp(18px,5vw,32px) 30px;animation:up .35s ease-out}
+@media(min-width:620px){.sheet{padding:4vh 0}.card{border-radius:22px;min-height:0}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.close{position:absolute;z-index:3;right:12px;top:12px;width:44px;height:44px;border-radius:50%;border:0;background:#f1e3d8;font-size:22px;cursor:pointer;color:#2d1418}
+.polaroid{background:#fff;padding:10px 10px 14px;margin:30px auto 18px;max-width:420px;box-shadow:0 10px 24px rgba(0,0,0,.18);transform:rotate(var(--rot,-2deg))}
+.polaroid img{display:block;width:100%;height:46vh;object-fit:cover;object-position:center 35%;background:#e9dcd2}
+.polaroid .ph{height:34vh;display:grid;place-items:center;font-size:84px;background:linear-gradient(160deg,#f6d9df,#fff3e6)}
+.polaroid .cap{text-align:center;font:800 18px/1.2 "Baloo 2",sans-serif;color:#5e1424;margin-top:10px}
+.kicker{color:var(--red);font-weight:800;font-size:14px}
+.card h2{font-size:clamp(28px,7vw,34px);color:#2d1418;margin:4px 0 10px}
+.card p{margin:0 0 12px;font-size:17px}
+.coupon{margin:18px 0 0;border:3px dashed var(--red);border-radius:14px;padding:14px 16px;background:#fdecef}
+.coupon b{display:block;font:800 20px/1.15 "Baloo 2",sans-serif;color:var(--red);margin-bottom:4px}
+.coupon small{display:block;color:#7a5a60;font-size:13px;margin-top:6px}
+.toast{position:fixed;z-index:20;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;transition:.3s;background:var(--cream);color:#2d1418;padding:12px 18px;border-radius:14px;font-weight:700;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.test{position:relative;z-index:1;background:var(--gold);color:#2d1418;text-align:center;font-weight:800;padding:6px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="snowfall" id="snow"></div>
+<div class="test" id="test" hidden>Teszt mód: minden doboz nyitva (csak Bubunak 😉)</div>
+<header>
+ <svg class="lights" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 8 Q50 34 100 10 T200 10 T300 10 T400 8" stroke="#2b0a12" stroke-width="2" fill="none"/>
+ </svg>
+ <h1>Vera <span>adventi naptára</span></h1>
+ <p class="sub">24 doboz Bubutól. Minden nap csak egy nyílik ki, úgyhogy ne csalj! 🎁</p>
+ <div class="status" id="status"></div>
+</header>
+<main>
+ <div class="grid" id="grid"></div>
+ <p class="foot">Bubutól, Verának · 2026 karácsonyára ❤️</p>
+</main>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ct"><article class="card" id="card"></article></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+// img: a kép fájlja (img/14.jpg stb.), ha még nincs kép, egy rajzolt kártya jelenik meg helyette (e)
+const DAYS=[
+{img:"img/01.jpg",cap:"A legelőnyösebb képünk 😛",t:"Kezdjük őszintén",p:["Kezdjük rögtön a legelőnyösebb közös képünkkel, hogy innen már csak felfelé vezessen az út. Látod, ilyen vagyok, amikor veled vagyok: teljesen hülye és teljesen boldog.","Mostantól 24 napig minden reggel vár itt rád valami. Jó lesz, ígérem."],c:["1 db masszázs","Hosszú, alapos, nem öt perc után abbahagyós."]},
+{img:"img/02.jpg",cap:"Várfalon ✨",t:"A várfalon",p:["Emlékszel erre a napra? Sütött a nap, mindenhol emberek voltak, én meg csak azt néztem, milyen szép vagy a napfényben. A vár is szép volt. Azt hiszem.","Bárhová szívesen elmegyek, ha te is jössz."],c:["1 db társasjáték-este","Azzal a társassal játszunk, amivel te szeretnéd. Akkor is, ha mindig te nyersz."]},
+{img:"img/03.jpg",cap:"Túrázó Vera 🌲",t:"Túra, copf, mosoly",p:["Te vagy az egyetlen, akivel még a hegymenet is jó buli. Te mész elöl, mosolyogsz, én meg lihegve próbálok lépést tartani.","Ezt a mosolyt egyébként bármikor kérheted vissza tőlem, de inkább te add nekem."],c:["1 db romantikus film","Bármelyik romit megnézzük, amit választasz. Nem ellenkezem, nem szólok közbe, nem alszom el (próbálok)."]},
+{img:"img/04.jpg",cap:"Nyári délután ☀️",t:"A legnagyobb áldozat",p:["Tudod, hogy mennyire szeretem a Barcát. Na, ebből tudhatod, mennyire szeretlek téged.","Ez a mai kupon a szerelmem hivatalos bizonyítéka. Kezeld óvatosan."],c:["Kihagyok EGY Barca-meccset","Egyet. Teljes egészében. A telefonon sem nézem az eredményt. Na jó, utána igen."]},
+{img:"img/05.jpg",cap:"Fűben heverészve 🌾",t:"Csak feküdni melletted",p:["Néha a legjobb programunk az, hogy nincs programunk. Csak fekszünk a fűben, süt a nap, és nem kell semmit mondani.","Veled még a semmittevés is a kedvenc elfoglaltságom."],c:["1 db reggeli ágyba","Palacsintával vagy amit kérsz. A konyhát utána én takarítom."]},
+{img:"img/06.jpg",cap:"Én alszom, te mosolyogsz 😴",t:"Boldog Mikulást!",p:["Ezen a képen én elaludtam, te meg mosolyogsz. Ez nagyjából összefoglalja a kapcsolatunkat: te vigyázol rám, én meg nyugodtan vagyok melletted.","A Mikulás ma csokit hoz neked. Én meg ezt:"],c:["1 db csoki, amiből nem kérek","Megeheted egyedül. Egy kockát sem kérek. Nehéz lesz."]},
+{img:"img/07.jpg",cap:"Tükrös szelfi 🪞",t:"Tükör, tükör",p:["Tükröm, tükröm, mondd meg nékem, ki a legszebb a világon? A tükör erre a képre nézett, és egyből rávágta: Vera.","Én csak a vigyorgó srác vagyok mellette, de nagyon büszkén."],c:["1 db zenefőnökség","Egy egész napig te választod a zenét. Bármit. Én csak bólogatok."]},
+{img:"img/08.jpg",cap:"Ősz és ölelés 🍂",t:"Az ősz legjobb része",p:["Hullottak a levelek, hunyorogtam a napba, te meg átkaroltál. Ez a kép pontosan olyan, mint amilyen veled lenni: meleg, napos és nagyon jó.","Köszönöm, hogy mindig van egy ölelésed nekem."],c:["1 db közös sütés","Mézeskalács vagy amit szeretnél. Én leszek a kukta, te a séf."]},
+{img:"img/09.jpg",cap:"Duzzogós Vera 😤",t:"Duzzogás veszélyzóna",p:["Ez a duzzogós arc a világ legaranyosabb fenyegetése. Ha így nézel rám, tudom, hogy bajban vagyok. És tudom azt is, hogy egy puszi mindent megold.","(Ugye megold?)"],c:["1 db „igazad van”","Egy vitában automatikusan te nyersz. Akkor is, ha nem neked van igazad. Főleg akkor."]},
+{img:"img/10.jpg",cap:"Lépcsőn, sálban 🧣",t:"Lépésről lépésre",p:["Annyi lépcsőt másztunk már meg együtt, szó szerint és képletesen is. Mindegyik könnyebb volt, mert te ott voltál mellettem.","Ja, és a kék sálam szerintem nagyon jól áll nekem. Te mondtad. Ugye?"],c:["1 db séta és forró csoki","Egy hosszú téli séta, a végén forró csokival. Én fizetek."]},
+{img:"img/11.jpg",cap:"Ferde a világ, de mi nem 😁",t:"Ferde világ",p:["Ezen a képen az egész világ ferde, csak mi vagyunk egyenesek. Szerintem ez valami mély üzenet. Vagy csak rosszul tartottad a telefont.","Mindegy, a lényeg, hogy együtt vigyorgunk."],c:["1 db pizzás este","Te választod a feltétet. Ha ananász, akkor is. Nem szólok egy szót sem (csak magamban)."]},
+{img:"img/12.jpg",cap:"Puszi ❤️",t:"Csak egy puszi",p:["Hiába húzod el a szád ezen a képen, tudom, hogy imádod. És én is imádom, hogy az enyém lehet ez az arc.","Ma csak ennyit akartam mondani: nagyon szeretlek."],c:["10 db puszi","Bármikor beváltható, akár egyszerre mind a tíz. Lejárat: soha."]},
+{img:"img/13.jpg",cap:"Közös kirándulás ⛪",t:"Kirándulás veled",p:["Egy napsütéses kirándulás, egy gyönyörű templom, és mi ketten a lépcső alján. Kell ennél több?","Szeretnék még nagyon sok helyre elmenni veled. Te csak mondd, hová."],c:["1 db meglepetés kirándulás","Én szervezem, te csak jössz. Az úti cél titok."]},
+{e:"🎬",cap:"Moziest",t:"Pattogatott kukorica",p:["Tudod, mi a jó a moziban? Hogy két órán át foghatom a kezed, és senki nem szól ránk.","Na meg a popcorn. Az is jó."],c:["1 db mozi","Te választod a filmet, én hozom a popcornt. A nagyot."]},
+{e:"✉️",cap:"Levél neked",t:"Régimódi szerelem",p:["Manapság mindenki csak üzenget. Én szeretnék neked valami olyat adni, amit eltehetsz egy fiókba, és évek múlva is elővehetsz.","Ezért a mai kupon kicsit régimódi."],c:["1 db kézzel írt levél","Tőlem, neked. Papíron, tollal, igazi szavakkal."]},
+{e:"📵",cap:"Csak mi ketten",t:"Telefon nélkül",p:["Egy egész nap úgy, hogy egyikünk se nézi a telefont. Se üzenet, se görgetés, se eredmények. Csak mi.","Félek tőle. De veled megéri."],c:["1 db telefonmentes nap","Egy teljes nap csak kettesben. Aki előbb ránéz a telefonjára, fizeti a vacsorát."]},
+{e:"💇‍♀️",cap:"Fodrász Bubu",t:"Bubu, a fodrász",p:["Mindig csodálom, ahogy befonod a hajad. Most eljött az idő, hogy én is megtanuljam.","Előre szólok: az eredményért semmilyen felelősséget nem vállalok."],c:["1 db hajfonás","Én fonom be a hajad. Ha nem sikerül, újrakezdem. Ha megint nem, akkor puszi."]},
+{e:"🍝",cap:"Konyhatündér",t:"Főzzünk valamit!",p:["Veled még a hagymavágás is romantikus. Na jó, az nem. De minden más igen.","Ma azt ígérem, hogy egyszer te csak ülsz és nézed, ahogy főzök neked."],c:["1 db vacsora, amit én főzök","Te mondod, mit kérsz. Ha nagyon odaég, rendelünk."]},
+{e:"🧖‍♀️",cap:"Spa este",t:"Spa a nappaliban",p:["Arcpakolás, gyertyák, nyugis zene. Igen, én is felteszem a pakolást. Igen, lefotózhatsz közben.","(Csak senkinek ne mutasd meg.)"],c:["1 db otthoni spa este","Arcpakolás, kényeztetés, minden. Én is benne vagyok."]},
+{e:"⛸️",cap:"Jégen",t:"Korcsolyázzunk!",p:["Lehet, hogy fogok esni. Lehet, hogy többször is. De ha a kezedet foghatom közben, megéri.","Ha pedig te esel, ígérem, nem nevetek. Csak egy kicsit."],c:["1 db korcsolyázás","Utána forró tea, és a hideg kezedet a zsebembe dughatod."]},
+{e:"🌹",cap:"Randi",t:"Meglepetés randi",p:["Nem árulok el semmit. Csak azt, hogy szépen öltözz fel, és hogy nagyon fogom várni.","A többi titok."],c:["1 db meglepetés randi","Mindent én szervezek, neked csak meg kell jelenned. És mosolyognod."]},
+{e:"🤗",cap:"Ölelés",t:"Azonnali ölelés",p:["Vannak napok, amikor csak egy ölelés kell. Semmi más, csak egy hosszú, szoros ölelés.","Ma ezt kapod, bármikor, ha szükséged van rá."],c:["1 db végtelen ölelés","Addig tart, amíg te elengedsz. Én nem fogok előbb."]},
+{e:"⭐",cap:"Szenteste előtt",t:"Már csak egy nap",p:["Holnap karácsony. Ezt a 23 napot nagyon élveztem. Néztem, ahogy minden reggel kinyitod a dobozokat, és még jobban vártam a következőt, mint te.","Holnap jön az utolsó. Készülj!"],c:["1 db közös fadíszítés","Együtt díszítjük a fát. Te mondod, hová kerüljön a csillag."]},
+{e:"🎄",cap:"Boldog karácsonyt!",t:"Boldog karácsonyt, Vera!",p:["Itt az utolsó doboz. Köszönöm ezt az évet, minden képet, minden nevetést, minden duzzogást és minden ölelést.","Te vagy a legjobb ajándék, amit valaha kaptam. Boldog karácsonyt! ❤️ Bubu"],c:["1 db joker kupon","Bármire beváltható, amit csak szeretnél. Tényleg bármire. (Na jó, majdnem.)"]}
+];
+const ORDER=[7,19,3,14,22,11,1,16,9,24,5,20,13,2,18,8,23,6,12,17,4,21,10,15];
+const COLS=[["#c8323f","#f6cf6b"],["#1f5a45","#f6cf6b"],["#f6cf6b","#c8323f"],["#fff6ee","#c8323f"],["#2f4a8a","#fff6ee"],["#e07a95","#fff6ee"]];
+const test=location.hash==="#bubu-teszt";
+const now=new Date(),Y=now.getFullYear(),M=now.getMonth(),D=now.getDate();
+const isOpenable=d=>test||(d===1&&Y===2026&&M===10&&D===30)||Y>2026||(Y===2026&&M===11&&D>=d);
+const todayN=(Y===2026&&M===11&&D<=24)?D:0;
+let seen=[];try{seen=JSON.parse(localStorage.getItem("vera-advent")||"[]")}catch(e){}
+const save=()=>{if(test)return;try{localStorage.setItem("vera-advent",JSON.stringify(seen))}catch(e){}};
+const $=id=>document.getElementById(id);
+if(test)$("test").hidden=false;
+const lights=document.querySelector(".lights");
+lights.insertAdjacentHTML("beforeend",Array.from({length:12},(_,i)=>{const x=16+i*33,y=10+Math.abs(Math.sin((x/400)*Math.PI*4))*16;const c=["#f6cf6b","#7fd1b9","#ff8fa3","#9fc5ff"][i%4];return `<g class="bulb" style="animation-delay:${(i%4)*.5}s"><rect x="${x-2}" y="${y}" width="4" height="5" fill="#2b0a12"/><ellipse cx="${x}" cy="${y+13}" rx="6" ry="9" fill="${c}"/></g>`}).join(""));
+const st=$("status");
+if(Y<2026||(Y===2026&&M<11))st.textContent="Holnap nyílik az első doboz! ✨";
+else if(todayN)st.textContent=todayN===24?"Ma van karácsony! Nyisd ki a nagyot 🎄":`Ma a ${todayN}. doboz nyílik ✨`;
+else st.textContent="Minden doboz nyitva ❤️";
+const grid=$("grid");
+grid.innerHTML=ORDER.map((d,i)=>{const ok=isOpenable(d),o=seen.includes(d)&&ok,c=COLS[i%COLS.length];
+ const cls=["box",ok?"":"locked",d===todayN&&!o?"today":"",o?"open":""].join(" ");
+ return `<button class="${cls}" style="--c:${c[0]};--r:${c[1]}" data-d="${d}" aria-label="${d}. doboz${ok?"":" (még zárva)"}"><span class="bow"></span><span class="n">${o?"❤️":d}</span></button>`}).join("");
+const toast=$("toast");let tt;
+const say=m=>{toast.textContent=m;toast.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove("on"),2600)};
+const PRE=[];const pre=d=>{const x=DAYS[d-1];if(x&&x.img&&!PRE[d]){PRE[d]=new Image();PRE[d].src=x.img}};
+for(let d=1;d<=24;d++)if(isOpenable(d))pre(d);
+const sheet=$("sheet"),card=$("card");
+const open=d=>{const x=DAYS[d-1];
+ const pic=x.img?`<img src="${x.img}" alt="Vera és Bubu közös képe">`:`<div class="ph">${x.e}</div>`;
+ let h=`<button class="close" id="x" aria-label="Bezárás">✕</button>
+ <div class="polaroid" style="--rot:${d%2?-2:2}deg">${pic}<div class="cap">${x.cap}</div></div>
+ <div class="kicker">December ${d}.</div><h2 id="ct">${x.t}</h2>${x.p.map(p=>`<p>${p}</p>`).join("")}
+ <div class="coupon"><b>🎟️ Kupon: ${x.c[0]}</b>${x.c[1]}<small>Beváltható: Bubunál, bármikor. Lejárat: soha.</small></div>`;
+ card.innerHTML=h;sheet.classList.add("on");sheet.scrollTop=0;$("x").focus();$("x").addEventListener("click",close)};
+const close=()=>{sheet.classList.remove("on");location.reload()};
+sheet.addEventListener("click",e=>{if(e.target===sheet)close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheet.classList.contains("on"))close()});
+grid.addEventListener("click",e=>{const b=e.target.closest(".box");if(!b)return;const d=+b.dataset.d;
+ if(!isOpenable(d)){const left=(Y===2026&&M===11)?d-D:null;
+  say(left?`Még ${left} alvás, Vera! 😴 Ez december ${d}-én nyílik.`:`Ez december ${d}-én nyílik. Türelem! 🎁`);return}
+ if(!seen.includes(d)){seen.push(d);save()}open(d)});
+window.addEventListener("hashchange",()=>location.reload());
+$("snow").innerHTML=Array.from({length:26},(_,i)=>`<span class="flake" style="left:${(i*41)%100}%;animation-duration:${8+(i*7)%10}s;animation-delay:-${(i*3)%12}s;transform:scale(${.5+(i%4)/4})"></span>`).join("");
+}
+</script>
+</body>
+</html>
