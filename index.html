@@ -60,6 +60,12 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:20px 14px
 .polaroid img{display:block;width:100%;height:46vh;object-fit:cover;object-position:center 35%;background:#e9dcd2}
 .polaroid .ph{height:34vh;display:grid;place-items:center;font-size:84px;background:linear-gradient(160deg,#f6d9df,#fff3e6)}
 .polaroid .cap{text-align:center;font:800 18px/1.2 "Baloo 2",sans-serif;color:#5e1424;margin-top:10px}
+.sb{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;width:100%;aspect-ratio:3/4;background:#e9dcd2;padding:3px}
+.sb .st{border:0;padding:0;background-size:calc(var(--n)*100%) calc(var(--n)*100%);cursor:pointer;min-height:0}
+.sb .em{background:#d6c6ba}.sb.won{gap:0;padding:0}
+.sbar{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-weight:800;color:#5e1424}
+.pk{min-height:44px;border:0;border-radius:10px;padding:0 14px;background:#5e1424;color:#fff6ee;font:800 15px Nunito,sans-serif;cursor:pointer}
+.polaroid .sprev[hidden]{display:none}.polaroid .sprev{display:block;width:50%;height:auto;margin:8px auto 0;border:3px solid var(--gold)}
 .kicker{color:var(--red);font-weight:800;font-size:14px}
 .card h2{font-size:clamp(28px,7vw,34px);color:#2d1418;margin:4px 0 10px}
 .card p{margin:0 0 12px;font-size:17px}
@@ -142,13 +148,27 @@ const say=m=>{toast.textContent=m;toast.classList.add("on");clearTimeout(tt);tt=
 const PRE=[];const pre=d=>{const x=DAYS[d-1];if(x&&x.img&&!PRE[d]){PRE[d]=new Image();PRE[d].src=x.img}};
 for(let d=1;d<=24;d++)if(isOpenable(d))pre(d);
 const sheet=$("sheet"),card=$("card");
+const slider=(el,src,n,onWin)=>{const N=n*n;let b=[...Array(N).keys()],moves=0,done=false;
+ const nb=i=>{const r=Math.floor(i/n),c=i%n,o=[];if(r>0)o.push(i-n);if(r<n-1)o.push(i+n);if(c>0)o.push(i-1);if(c<n-1)o.push(i+1);return o};
+ let e=N-1,prev=-1;for(let k=0;k<(location.hash==="#kirako-proba"?5:200);k++){const o=nb(e).filter(x=>x!==prev);const x=o[Math.floor(Math.random()*o.length)];[b[e],b[x]]=[b[x],b[e]];prev=e;e=x}
+ if(b.every((v,i)=>v===i)){const o=nb(e)[0];[b[e],b[o]]=[b[o],b[e]]}
+ el.innerHTML=`<div class="sb" id="sb" style="--n:${n}"></div><div class="sbar"><span id="sm">Lépések: 0</span><button type="button" class="pk" id="sp">Minta 👀</button></div><img class="sprev" id="spi" src="${src}" alt="A kép mintája" hidden>`;
+ const sb=$("sb");const im=new Image();im.onload=()=>{sb.style.aspectRatio=im.naturalWidth+"/"+im.naturalHeight};im.src=src;
+ const draw=()=>{sb.innerHTML=b.map((v,i)=>v===N-1&&!done?`<span class="st em"></span>`:`<button type="button" class="st" data-i="${i}" aria-label="Darab ${v+1}" style="background-image:url(${src});background-position:${(v%n)*100/(n-1)}% ${Math.floor(v/n)*100/(n-1)}%"></button>`).join("");$("sm").textContent="Lépések: "+moves};
+ sb.addEventListener("click",ev=>{const t=ev.target.closest("button.st");if(!t||done)return;const i=+t.dataset.i,em=b.indexOf(N-1);if(!nb(i).includes(em))return;
+  [b[i],b[em]]=[b[em],b[i]];moves++;if(b.every((v,k)=>v===k)){done=true;draw();sb.classList.add("won");setTimeout(onWin,1300)}else draw()});
+ $("sp").addEventListener("click",()=>{const p=$("spi");p.hidden=!p.hidden});
+ draw()};
+let pz=[];try{pz=JSON.parse(localStorage.getItem("vera-kirako")||"[]")}catch(e){}
 const open=d=>{const x=DAYS[d-1];
- const pic=x.img?`<img src="${x.img}" alt="Vera és Bubu közös képe">`:`<div class="ph">${x.e}</div>`;
+ const full=`<img src="${x.img}" alt="Vera és Bubu közös képe">`,todo=x.img&&d>1&&!pz.includes(d);
+ const pic=x.img?(todo?`<div id="pz"></div>`:full):`<div class="ph">${x.e}</div>`;
  let h=`<button class="close" id="x" aria-label="Bezárás">✕</button>
- <div class="polaroid" style="--rot:${d%2?-2:2}deg">${pic}<div class="cap">${x.cap}</div></div>
+ <div class="polaroid" style="--rot:${d%2?-2:2}deg">${pic}<div class="cap" id="pcap">${todo?"Rakd ki a mai képet! 🧩":x.cap}</div></div>
  <div class="kicker">December ${d}.</div><h2 id="ct">${x.t}</h2>${x.p.map(p=>`<p>${p}</p>`).join("")}
  <div class="coupon"><b>🎟️ Kupon: ${x.c[0]}</b>${x.c[1]}<small>Beváltható: Bubunál, bármikor. Lejárat: soha.</small></div>`;
- card.innerHTML=h;sheet.classList.add("on");sheet.scrollTop=0;$("x").focus();$("x").addEventListener("click",close)};
+ card.innerHTML=h;sheet.classList.add("on");sheet.scrollTop=0;$("x").focus();$("x").addEventListener("click",close);
+ if(todo)slider($("pz"),x.img,3,()=>{if(!pz.includes(d)){pz.push(d);if(!test)try{localStorage.setItem("vera-kirako",JSON.stringify(pz))}catch(e){}}$("pz").outerHTML=full;$("pcap").textContent=x.cap})};
 const close=()=>{sheet.classList.remove("on");location.reload()};
 sheet.addEventListener("click",e=>{if(e.target===sheet)close()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheet.classList.contains("on"))close()});
