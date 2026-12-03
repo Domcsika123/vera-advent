@@ -159,7 +159,7 @@ const slider=(el,src,n,onWin)=>{const N=n*n;let b=[...Array(N).keys()],moves=0,d
   [b[i],b[em]]=[b[em],b[i]];moves++;if(b.every((v,k)=>v===k)){done=true;draw();sb.classList.add("won");setTimeout(onWin,1300)}else draw()});
  $("sp").addEventListener("click",()=>{const p=$("spi");p.hidden=!p.hidden});
  draw()};
-const NOPZ=[3]; // ezeken a napokon nincs kirakó, csak a kép
+const NOPZ=[...Array(25).keys()]; // kirakó kikapcsolva minden napon, csak a kép
 let pz=[];try{pz=JSON.parse(localStorage.getItem("vera-kirako")||"[]")}catch(e){}
 const open=d=>{const x=DAYS[d-1];
  const full=`<img src="${x.img}" alt="Vera és Bubu közös képe">`,todo=x.img&&d>1&&!NOPZ.includes(d)&&!pz.includes(d);
